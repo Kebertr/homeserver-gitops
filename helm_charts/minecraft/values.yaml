@@ -15,6 +15,6 @@ resources:
   requests:
     cpu: 500m
     # Reserve 8Gi for scheduling; allow usage up to the 10Gi limit below.
-    memory: 8Gi
+    memory: 6Gi
   limits:
-    memory: 10Gi
+    memory: 8Gi
