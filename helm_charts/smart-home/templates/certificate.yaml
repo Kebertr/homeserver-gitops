@@ -1,0 +1,11 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lamps
+spec:
+  secretName: lamps-tls
+  dnsNames:
+    - {{ .Values.host | quote }}
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
