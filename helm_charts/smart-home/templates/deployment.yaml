@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smart-home
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: smart-home
+  template:
+    metadata:
+      labels:
+        app: smart-home
+      annotations:
+        checksum/nginx: {{ include (print $.Template.BasePath "/nginx.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: lamps
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: {{ .Values.lampSecret }}
+          env:
+            - name: LISTEN_ADDRESS
+              value: "127.0.0.1"
+            - name: PORT
+              value: "8080"
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:stable-alpine
+          ports:
+            - containerPort: 8443
+          readinessProbe:
+            httpGet:
+              scheme: HTTPS
+              port: 8443
+              path: /health
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+            - name: tls
+              mountPath: /etc/lamps/current
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: lamps-nginx
+        - name: tls
+          secret:
+            secretName: lamps-tls

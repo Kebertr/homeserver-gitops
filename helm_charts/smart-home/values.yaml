@@ -1,0 +1,6 @@
+host: lamps.kebert.se
+image:
+  repository: ghcr.io/kebertr/smart-home
+  tag: latest
+imagePullSecrets: []
+lampSecret: smart-home-lamps
